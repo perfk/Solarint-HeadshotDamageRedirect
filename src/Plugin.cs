@@ -12,7 +12,7 @@ using UnityEngine;
 
 namespace HeadshotDamageRedirect
 {
-    [BepInPlugin("com.somtam.dmgRedirect", "Headshot Damage Redirection", "1.6.0")]
+    [BepInPlugin("com.perfk.dmgRedirect", "Headshot Damage Redirection", "1.7.0")]
     public class Plugin : BaseUnityPlugin
     {
         public static ManualLogSource LogSource;

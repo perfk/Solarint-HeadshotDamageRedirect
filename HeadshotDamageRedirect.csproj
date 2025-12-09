@@ -2,9 +2,9 @@
 
   <PropertyGroup>
     <TargetFramework>net472</TargetFramework>
-    <AssemblyName>somtam.HeadShotRedirect</AssemblyName>
+    <AssemblyName>perfk.HeadShotRedirect</AssemblyName>
     <Description>HeadShotRedirect</Description>
-    <Version>1.0.1</Version>
+    <Version>1.7.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
@@ -73,7 +73,7 @@
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
     <Exec Command="xcopy /y /f &quot;$(TargetPath)&quot; &quot;$(ProjectDir)\Build\BepInEx\plugins\&quot;" />
-    <Exec Command="xcopy /y /f &quot;$(TargetPath)&quot; &quot;..\..\BepInEx\plugins\&quot;" />
-    <Exec Command="(powershell Compress-Archive -Path '$(ProjectDir)\Build\BepInEx' -DestinationPath '$(ProjectDir)\Build\somtam.HeadShotDamageRedirect.zip' -Force)"/>
+    <Exec Command="xcopy /y /f &quot;$(TargetPath)&quot; &quot;E:\SPTEFT\BepInEx\plugins\&quot;" />
+    <Exec Command="(powershell Compress-Archive -Path '$(TargetPath)' -DestinationPath '$(ProjectDir)\Build\perfk.HeadShotDamageRedirect.zip' -Force)"/>
   </Target>
 </Project>
