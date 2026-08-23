@@ -1,4 +1,4 @@
-*Credit to Solarint for the original mod and Somtam for enhancements. I've updated it for SPT 4.0.7 and verified it works great!*
+**A New Scav Touches the Tushonka**: *Credit to Solarint for the original mod, Somtam for enhancements, and Perfk_ for prior upgrades. This patch updates the mod to SPT 4.1.3!*
 
 # Headshot Damage Redirect
 
@@ -15,7 +15,7 @@ A BepInEx mod for Single Player Tarkov that redirects headshot and chest damage 
 
 ## Installation
 
-1. Download the latest `perfk.HeadShotRedirect.dll` from [Releases](https://github.com/perfk/Solarint-HeadshotDamageRedirect/releases)
+1. Download the latest `AntiGravPilot.HeadShotRedirect.dll` from [Releases](https://github.com/AntiGravPilot/Solarint-HeadshotDamageRedirect/releases)
 2. Place it in `SPT/BepInEx/plugins/`
 3. Launch the game
 4. Press F12 to configure settings
@@ -39,11 +39,11 @@ Press **F12** in-game to access all settings:
 - Body part selection
 - Global damage scaling
 
-Config file: `BepInEx/config/com.perfk.dmgRedirect.cfg`
+Config file: `BepInEx/config/com.AntiGravPilot.dmgRedirect.cfg`
 
 ## Compatibility
 
-- SPT 4.0.7
+- SPT 4.1.3
 - FIKA
 
 ## Credits
@@ -51,6 +51,7 @@ Config file: `BepInEx/config/com.perfk.dmgRedirect.cfg`
 - **Original**: [Solarint](https://github.com/Solarint/Solarint-HeadshotDamageRedirect)
 - **Updated by**: [Somtam](https://github.com/gitTerebi/Solarint-HeadshotDamageRedirect)
 - **Updated for 4.0.7**: [Perfk](https://github.com/perfk/Solarint-HeadshotDamageRedirect)
+- **Updated for 4.1.3**: [AntiGravPilot](https://github.com/AntiGravPilot/Solarint-HeadshotDamageRedirect) (You are here!)
 
 ## License
 
