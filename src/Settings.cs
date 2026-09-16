@@ -16,6 +16,8 @@ namespace HeadshotDamageRedirect
         public static ConfigEntry<float> GlobalDamageReductionPercentage;
         public static ConfigEntry<float> HeadshotMultiplier;
         public static ConfigEntry<int> BodyPartsCountToRedirectTo;
+        public static ConfigEntry<bool> HitLimitEnabled;
+        public static ConfigEntry<int> HitLimit;
 
         public static Dictionary<EBodyPart, ConfigEntry<bool>> RedirectParts = new Dictionary<EBodyPart, ConfigEntry<bool>>();
 
@@ -180,6 +182,27 @@ namespace HeadshotDamageRedirect
                 new ConfigurationManagerAttributes { Order = optionCount-- }
                 ));
 
+            name = "Enable Hit Limit";
+            description = "Master toggle for hit limit features.";
+            defaultBool = false;
+
+            HitLimitEnabled = Config.Bind(
+                OptionalSectionTitle, name, defaultBool,
+                new ConfigDescription(description,
+                null,
+                new ConfigurationManagerAttributes { Order = optionCount-- }
+                ));
+
+            name = "Hit Limit";
+            description = "Number of hits to receive before this mod stops redirecting damage.";
+            int defaultInt = 10;
+
+            HitLimit = Config.Bind(
+                OptionalSectionTitle, name, defaultInt,
+                new ConfigDescription(description,
+                new AcceptableValueRange<int>(1, 10),
+                new ConfigurationManagerAttributes { Order = optionCount-- }
+                ));
         }
 
         public static int CheckPartsEnabledCount()
