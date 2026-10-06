@@ -1,7 +1,9 @@
 ﻿using BepInEx;
 using BepInEx.Logging;
 using EFT;
+using EFT.Ballistics;
 using EFT.Communications;
+using EFT.HealthSystem;
 using SPT.Reflection.Patching;
 using System;
 using System.Collections.Generic;
@@ -9,13 +11,15 @@ using System.Reflection;
 using System.Text;
 using System.Threading;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace HeadshotDamageRedirect
 {
-    [BepInPlugin("com.perfk.dmgRedirect", "Headshot Damage Redirection", "1.7.0")]
+    [BepInPlugin("com.AntiGravPilot.dmgRedirect", "Headshot Damage Redirection", "1.9.0")]
     public class Plugin : BaseUnityPlugin
     {
         public static ManualLogSource LogSource;
+        public static int HitCount = 0;
 
         private void Awake()
         {
@@ -24,6 +28,21 @@ namespace HeadshotDamageRedirect
 
             Settings.Init(Config);
             new ApplyDamageInfoPatch().Enable();
+
+            // Subscribe method to scene loads
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private void OnDestroy()
+        {
+            // Unsubscribe method from scene loads
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
+        
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            HitCount = 0;
+            LogSource.LogInfo($"HitCount reset on scene load: {scene.name}");
         }
     }
 
@@ -32,12 +51,15 @@ namespace HeadshotDamageRedirect
         protected override MethodBase GetTargetMethod() => typeof(Player).GetMethod("ApplyDamageInfo");
 
         [PatchPrefix]
-        public static void PatchPrefix(ref EBodyPart bodyPartType, ref DamageInfoStruct damageInfo, ref Player __instance)
+        public static void PatchPrefix(ref EBodyPart bodyPartType, ref DamageInfo damageInfo, ref Player __instance)
         {
             if (Settings.ModEnabled.Value == false && Settings.ChestEnabled.Value == false) return;
 
             // Target is not our player - don't do anything
             if (__instance == null || !__instance.IsYourPlayer || __instance.IsAI) return;
+
+            // Do not continue if hit limit is enabled and exceeded
+            if (Settings.HitLimitEnabled.Value && Plugin.HitCount >= Settings.HitLimit.Value) return;
 
             // Scale damage based on our set damage %
             if (Settings.GlobalDamageReductionPercentage.Value != 100)
@@ -71,6 +93,9 @@ namespace HeadshotDamageRedirect
                 // Reduce the incoming head damage by a ratio the user has set
                 float newPartDamage = CalcDamageToOriginalPart(originalPartDamage, out float damageToRedirect);
 
+                // Register hit in hit counter
+                Plugin.HitCount += 1; 
+
                 // Log health of each part 
                 if (Settings.DebugEnabled.Value)
                     foreach (EBodyPart bodyPart in Enum.GetValues(typeof(EBodyPart)))
@@ -97,6 +122,7 @@ namespace HeadshotDamageRedirect
 
                 // Log health of each part 
                 if (Settings.DebugEnabled.Value)
+                    if (Settings.HitLimitEnabled.Value) Plugin.LogSource.LogInfo($"Hit Limit: {Plugin.HitCount}/{Settings.HitLimit.Value}");
                     foreach (EBodyPart bodyPart in Enum.GetValues(typeof(EBodyPart)))
                     {
                         if (bodyPart == EBodyPart.Head)
@@ -113,7 +139,7 @@ namespace HeadshotDamageRedirect
 
         private static readonly StringBuilder _sb = new StringBuilder();
 
-        private static void createDamageToEachPart(List<EBodyPart> parts, float totalDamage, DamageInfoStruct damageInfo, Player player, StringBuilder stringBuilder)
+        private static void createDamageToEachPart(List<EBodyPart> parts, float totalDamage, DamageInfo damageInfo, Player player, StringBuilder stringBuilder)
         {
             var healthController = player.ActiveHealthController;
 
@@ -121,7 +147,7 @@ namespace HeadshotDamageRedirect
             string partsList = "";
             foreach (var part in parts)
             {
-                DamageInfoStruct redirectedDamageInfo = CloneDamageInfo(damageInfo, perPart);
+                DamageInfo redirectedDamageInfo = CloneDamageInfo(damageInfo, perPart);
                 healthController.ApplyDamage(part, perPart, redirectedDamageInfo);
                 partsList = partsList + part.ToString() + " ";
             }
@@ -171,7 +197,7 @@ namespace HeadshotDamageRedirect
 
             if (Settings.DisplayMessage.Value || Settings.DebugEnabled.Value)
             {
-                NotificationManagerClass.DisplayMessageNotification(message,
+                NotificationManager.DisplayMessageNotification(message,
                 ENotificationDurationType.Long,
                 ENotificationIconType.Alert);
 
@@ -184,9 +210,9 @@ namespace HeadshotDamageRedirect
             return UnityEngine.Random.Range(0f, 100f) < v;
         }
 
-        private static DamageInfoStruct CloneDamageInfo(DamageInfoStruct oldDamageInfo, float newDamage)
+        private static DamageInfo CloneDamageInfo(DamageInfo oldDamageInfo, float newDamage)
         {
-            return new DamageInfoStruct
+            return new DamageInfo
             {
                 Damage = newDamage,
                 DamageType = oldDamageInfo.DamageType,
